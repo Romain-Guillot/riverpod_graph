@@ -36,12 +36,12 @@ void main(List<String> args) async {
     results = parser.parse(args);
   } on FormatException catch (e) {
     print('Error: ${e.message}\n');
-    printUsage(parser);
+    print(parser.usage);
     exit(1);
   }
 
   if (results['help'] as bool) {
-    printUsage(parser);
+    print(parser.usage);
     exit(0);
   }
 
@@ -81,22 +81,4 @@ void main(List<String> args) async {
   analyzer.saveHtml(html, outputPath);
 
   print('\n✅ Graph saved to file://${Directory.current.path}/$outputPath');
-}
-
-void printUsage(ArgParser parser) {
-  print('Usage: riverpod_graph [options] [directory]');
-  print('');
-  print('Analyze Riverpod provider dependencies and generate an interactive graph.');
-  print('');
-  print('Arguments:');
-  print('  [directory]    Directory to analyze (default: lib)');
-  print('');
-  print('Options:');
-  print(parser.usage);
-  print('');
-  print('Examples:');
-  print('  riverpod_graph                          Analyze lib/ directory');
-  print('  riverpod_graph src/                     Analyze src/ directory');
-  print('  riverpod_graph -p positions.json lib/   Use saved node positions');
-  print('  riverpod_graph -o graph.html lib/       Custom output file');
 }
