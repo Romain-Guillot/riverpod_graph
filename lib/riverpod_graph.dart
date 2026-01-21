@@ -175,4 +175,45 @@ class _Visitor extends RecursiveAstVisitor<void> {
     return _findCurrentActor(node.parent);
   }
 
+  @override
+  void visitVariableDeclaration(VariableDeclaration node) {
+    super.visitVariableDeclaration(node);
+
+    final providerName = node.name.lexeme;
+    if (!providerName.endsWith('Provider')) return;
+
+    final initializer = node.initializer;
+    if (initializer is! MethodInvocation) return;
+
+    // Check if it's a NotifierProvider, AsyncNotifierProvider, etc.
+    final methodName = initializer.methodName.name;
+    if (!_isNotifierProviderType(methodName)) return;
+
+    // Extract notifier class from type arguments
+    final typeArgs = initializer.typeArguments?.arguments;
+    if (typeArgs != null && typeArgs.isNotEmpty) {
+      final notifierType = typeArgs.first;
+      if (notifierType is NamedType) {
+        final notifierName = notifierType.name2.lexeme;
+        _actors.add(providerName);
+        _actors.add(notifierName);
+        _edges.add(ProviderEdge(
+          providerName,
+          notifierName,
+          _file,
+          _lineInfo.getLocation(node.offset).lineNumber,
+          RefAccessType.notifier,
+        ));
+      }
+    }
+  }
+
+  bool _isNotifierProviderType(String name) {
+    return name == 'NotifierProvider' ||
+        name == 'AsyncNotifierProvider' ||
+        name == 'StateNotifierProvider' ||
+        name == 'ChangeNotifierProvider' ||
+        // Family variants
+        name.endsWith('NotifierProviderFamily');
+  }
 }

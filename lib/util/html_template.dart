@@ -105,6 +105,14 @@ String getHtmlTemplate() => '''
           }
         },
         {
+          selector: 'edge.notifier',
+          style: {
+            'line-color': '#9b59b6',
+            'target-arrow-color': '#9b59b6',
+            'line-style': 'solid',
+          }
+        },
+        {
           selector: 'edge.highlighted',
           style: {
             'background-color': '#ff5e28',
@@ -177,7 +185,7 @@ const edgeInfoDiv = document.getElementById('edge-info');
       // Clear previous highlights
       cy.elements().removeClass('highlighted');
       cy.elements().addClass('suppressed');
-      
+
       node.connectedEdges().addClass('highlighted');
       node.connectedEdges().removeClass('suppressed');
 

@@ -1,4 +1,4 @@
-enum RefAccessType { watch, read, listen }
+enum RefAccessType { watch, read, listen, notifier }
 
 
 class ProviderEdge {

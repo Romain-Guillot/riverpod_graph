@@ -1,4 +1,5 @@
 import 'package:riverpod_graph/riverpod_graph.dart';
+import 'package:riverpod_graph/provider_edge.dart';
 import 'package:test/test.dart';
 import 'dart:io';
 
@@ -87,6 +88,38 @@ final twoProvider = Provider((ref) => ref.watch(oneProvider));
     expect(edges.length, 1);
     expect(edges.first.file, file.path);
     expect(edges.first.line, greaterThan(0));
+
+    tempDir.deleteSync(recursive: true);
+  });
+
+  test('detects NotifierProvider to Notifier class edge', () async {
+    final tempDir = Directory.systemTemp.createTempSync('riverpod_test_');
+    File('${tempDir.path}/pubspec.yaml').writeAsStringSync('name: temp_project\n');
+
+    final file = File('${tempDir.path}/lib/notifier_example.dart');
+    file.createSync(recursive: true);
+    file.writeAsStringSync('''
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+class MyNotifier extends Notifier<int> {
+  @override
+  int build() => 0;
+}
+
+final myProvider = NotifierProvider<MyNotifier, int>(MyNotifier.new);
+''');
+
+    await analyzer.analyzeDirectory(tempDir);
+
+    // Find the edge from myProvider to MyNotifier
+    final notifierEdge = analyzer.edges.where(
+      (e) => e.from == 'myProvider' && e.to == 'MyNotifier' && e.type == RefAccessType.notifier
+    ).toList();
+
+    expect(notifierEdge.length, 1);
+    expect(notifierEdge.first.type, RefAccessType.notifier);
+    expect(notifierEdge.first.file, file.path);
+    expect(notifierEdge.first.line, greaterThan(0));
 
     tempDir.deleteSync(recursive: true);
   });
