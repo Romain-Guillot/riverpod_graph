@@ -67,9 +67,11 @@ class RiverpodGraphAnalyzer {
     return jsonGraph;
   }
 
-  String generateHtml(String mermaidGraph) {
+  String generateHtml(String mermaidGraph, {String? positionsJson}) {
     final template = getHtmlTemplate();
-    return template.replaceAll('{{graph}}', mermaidGraph);
+    return template
+        .replaceAll('{{graph}}', mermaidGraph)
+        .replaceAll('{{positions}}', positionsJson ?? 'null');
   }
 
   void saveHtml(String content, String outputPath) {

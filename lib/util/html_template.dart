@@ -43,6 +43,26 @@ String getHtmlTemplate() => '''
   word-break: break-word;    /* Force breaking if needed */
   white-space: normal;       /* Allow text to wrap */
 }
+
+#export-btn {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  background: #007acc;
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: sans-serif;
+  font-size: 14px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+  z-index: 10;
+}
+
+#export-btn:hover {
+  background: #005a9e;
+}
   </style>
 </head>
 
@@ -50,14 +70,25 @@ String getHtmlTemplate() => '''
 <div id="container">
   <div id="cy"></div>
   <div id="edge-info"></div>
+  <button id="export-btn">Export Positions</button>
 </div>
   <script>
     const graphData = {{graph}};
+    const savedPositions = {{positions}};
+
+    // Determine layout based on whether saved positions exist
+    const layoutConfig = savedPositions ? {
+      name: 'preset',
+      positions: function(node) {
+        const pos = savedPositions[node.id()];
+        return pos ? { x: pos.x, y: pos.y } : { x: 0, y: 0 };
+      }
+    } : { name: 'breadthfirst' };
 
     const cy = cytoscape({
       container: document.getElementById('cy'),
       elements: graphData,
-      layout: { name: 'breadthfirst' },
+      layout: layoutConfig,
       style: [
         {
           selector: 'node',
@@ -185,7 +216,7 @@ const edgeInfoDiv = document.getElementById('edge-info');
       // Clear previous highlights
       cy.elements().removeClass('highlighted');
       cy.elements().addClass('suppressed');
-
+      
       node.connectedEdges().addClass('highlighted');
       node.connectedEdges().removeClass('suppressed');
 
@@ -203,6 +234,27 @@ const edgeInfoDiv = document.getElementById('edge-info');
       cy.edges().removeClass('suppressed');
        const edgeInfoDiv = document.getElementById('edge-info');
        edgeInfoDiv.style.display = 'none';
+    });
+
+    // Export node positions as JSON
+    document.getElementById('export-btn').addEventListener('click', function() {
+      const positions = {};
+      cy.nodes().forEach(function(node) {
+        const pos = node.position();
+        positions[node.id()] = { x: pos.x, y: pos.y };
+      });
+
+      const json = JSON.stringify(positions, null, 2);
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'node-positions.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
     });
 
   </script>
